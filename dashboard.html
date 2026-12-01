@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Watch Later Organizer MVP</title>
+  <style>
+    :root {
+      --bg: #0f0f12;
+      --panel: #18181d;
+      --border: #2a2a33;
+      --text: #f1f1f4;
+      --muted: #9a9aa6;
+      --accent: #3ea6ff;
+      --danger: #ff4e45;
+      --success: #2ba640;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 24px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    h1 { font-size: 18px; margin: 0; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    button {
+      background: #272730;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: #32323e; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary { background: var(--accent); color: #09131c; border-color: var(--accent); font-weight: 600; }
+    button.primary:hover:not(:disabled) { filter: brightness(1.08); }
+    button.danger { background: var(--danger); color: #fff; border-color: var(--danger); font-weight: 600; }
+    button.danger:hover:not(:disabled) { filter: brightness(1.08); }
+    input, select {
+      background: #101014;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+    main { padding: 20px 24px; max-width: 1400px; margin: 0 auto; display: grid; gap: 16px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .stats { font-size: 13px; color: var(--muted); }
+    .stats strong { color: var(--text); }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .progress-wrap {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background: #141b24;
+      border: 1px solid #243b55;
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+    .progress-wrap.active { display: flex; }
+    progress { flex: 1; height: 10px; }
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    .channel-list {
+      max-height: 520px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 10px;
+    }
+    .channel-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid transparent;
+      text-align: left;
+      width: 100%;
+    }
+    .channel-item:hover { background: #22222a; }
+    .channel-item.active { background: #1e2d3d; border-color: var(--accent); }
+    .badge {
+      background: #272730;
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 1px 7px;
+      font-size: 11px;
+    }
+    .video-list {
+      max-height: 560px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-top: 10px;
+    }
+    .video-row {
+      display: grid;
+      grid-template-columns: 28px 54px 1fr 180px 70px;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 12px;
+      border-bottom: 1px solid #22222a;
+      font-size: 13px;
+    }
+    .video-row:hover { background: #1f1f26; }
+    .video-row.protected { opacity: 0.55; }
+    .video-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .video-title a { color: var(--text); text-decoration: none; }
+    .video-title a:hover { color: var(--accent); text-decoration: underline; }
+    .muted { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .error-banner {
+      display: none;
+      background: #2c1517;
+      border: 1px solid var(--danger);
+      color: #ffb4b0;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .error-banner.active { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="row">
+      <h1>Watch Later Organizer MVP</h1>
+      <span id="statsText" class="stats">No scan loaded yet.</span>
+    </div>
+    <div class="row">
+      <button id="scanBtn" class="primary">Scan Watch Later</button>
+      <button id="exportBtn" disabled>Export JSON Backup</button>
+      <label class="row" style="cursor:pointer;">
+        <input id="importPlanInput" type="file" accept=".json,application/json" style="display:none;" />
+        <span id="importPlanBtn" style="background:#272730;border:1px solid var(--border);border-radius:6px;padding:8px 14px;font-size:13px;">Import Plan JSON</span>
+      </label>
+    </div>
+  </header>
+
+  <main>
+    <div id="errorBanner" class="error-banner"></div>
+
+    <div id="progressWrap" class="progress-wrap">
+      <span id="progressLabel" style="font-size:13px;">Working...</span>
+      <progress id="progressBar" value="0" max="100"></progress>
+      <button id="stopBtn">Stop</button>
+    </div>
+
+    <section id="planCard" class="card" style="display:none;">
+      <div class="row" style="justify-content: space-between;">
+        <div>
+          <strong style="font-size:14px;">Imported Categorization Plan</strong>
+          <div id="planSummary" class="hint"></div>
+        </div>
+        <div class="row">
+          <button id="applyPlanBtn" class="primary">Apply Plan (Create Playlists &amp; Move)</button>
+          <button id="discardPlanBtn">Discard</button>
+        </div>
+      </div>
+      <div id="planPreview" class="hint" style="margin-top:8px;"></div>
+    </section>
+
+    <section class="card">
+      <div class="row" style="justify-content: space-between;">
+        <div class="row">
+          <label for="keepCount" style="font-size:13px;"><strong>Protect Most Recent:</strong></label>
+          <input id="keepCount" type="number" min="0" max="5000" step="50" value="500" style="width:82px;" />
+          <select id="keepMode">
+            <option value="first">Keep First N (Top of list)</option>
+            <option value="last">Keep Last N (Bottom of list)</option>
+          </select>
+          <label class="row" style="font-size:13px; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="hideProtected" checked />
+            Hide protected
+          </label>
+        </div>
+        <button id="clearUnprotectedBtn" class="danger" disabled>Clear All Unprotected</button>
+      </div>
+      <div id="orderPreview" class="hint">Scan Watch Later to verify whether your newest videos are at the top or bottom of the list.</div>
+    </section>
+
+    <div class="layout">
+      <aside class="card">
+        <div class="row" style="justify-content: space-between;">
+          <strong style="font-size:14px;">Channels</strong>
+          <button id="clearChannelFilterBtn" style="padding:4px 8px; font-size:11px;">All</button>
+        </div>
+        <input id="channelSearch" type="text" placeholder="Filter channels..." style="width:100%; margin-top:8px;" />
+        <div id="channelList" class="channel-list"></div>
+      </aside>
+
+      <section id="planCard" class="card" style="display:none;">
+      <div class="row" style="justify-content: space-between;">
+        <div>
+          <strong style="font-size:14px;">Imported Categorization Plan</strong>
+          <div id="planSummary" class="hint"></div>
+        </div>
+        <div class="row">
+          <button id="applyPlanBtn" class="primary">Apply Plan (Create Playlists &amp; Move)</button>
+          <button id="discardPlanBtn">Discard</button>
+        </div>
+      </div>
+      <div id="planPreview" class="hint" style="margin-top:8px;"></div>
+    </section>
+
+    <section class="card">
+        <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+          <div class="row">
+            <input id="videoSearch" type="text" placeholder="Search title or channel (comma = OR)..." style="width:260px;" />
+            <select id="quickFilter">
+              <option value="all">All</option>
+              <option value="watched">Watched (&gt;80%)</option>
+              <option value="unavailable">Unavailable / Untitled</option>
+            </select>
+          </div>
+          <div class="row">
+            <button id="selectVisibleBtn">Select Visible</button>
+            <button id="deselectAllBtn">Clear Selection</button>
+            <span id="selectedCount" class="stats">0 selected</span>
+          </div>
+        </div>
+
+        <div class="row" style="padding: 10px; background: #121216; border: 1px solid var(--border); border-radius: 6px;">
+          <select id="targetPlaylistSelect" style="min-width: 220px;">
+            <option value="">-- Select Target Playlist --</option>
+          </select>
+          <input id="newPlaylistName" type="text" placeholder="Or new playlist name..." style="width: 190px;" />
+          <button id="createPlaylistBtn">+ Create</button>
+          <button id="moveSelectedBtn" class="primary" disabled>Move Selected &amp; Remove from WL</button>
+          <button id="removeSelectedBtn" class="danger" disabled>Remove Selected from WL</button>
+        </div>
+
+        <div id="videoList" class="video-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>

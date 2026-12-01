@@ -1,0 +1,5 @@
+watch-later-backup*.json
+playlist-plan*.json
+!playlist-plan.example.json
+.DS_Store
+*.log
