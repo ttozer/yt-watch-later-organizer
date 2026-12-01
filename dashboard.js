@@ -545,7 +545,7 @@ function renderVideos() {
 
   el.videoList.innerHTML = '';
   if (visible.length === 0) {
-    el.videoList.innerHTML = '<div style="padding:20px;color:#9a9aa6;font-size:13px;">No videos match the current filter.</div>';
+    el.videoList.innerHTML = '<div class="empty-state">No videos match the current filter.</div>';
     return;
   }
 
@@ -592,7 +592,7 @@ function renderVideos() {
 
   if (visible.length > limit) {
     const note = document.createElement('div');
-    note.style.cssText = 'padding:10px 12px;color:#9a9aa6;font-size:12px;';
+    note.className = 'list-note';
     note.textContent = `Showing first ${limit} of ${visible.length} matching videos. Use channel or keyword filters to narrow down.`;
     frag.appendChild(note);
   }

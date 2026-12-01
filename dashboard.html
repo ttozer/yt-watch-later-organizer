@@ -3,173 +3,378 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Watch Later Organizer MVP</title>
+  <title>Watch Later Organizer</title>
   <style>
     :root {
-      --bg: #0f0f12;
-      --panel: #18181d;
-      --border: #2a2a33;
-      --text: #f1f1f4;
-      --muted: #9a9aa6;
-      --accent: #3ea6ff;
-      --danger: #ff4e45;
-      --success: #2ba640;
+      /* Colors (generic tokens) */
+      --color-cream: #fbfaf9;
+      --color-stone: #f2f0ed;
+      --color-sand: #f6f4ef;
+      --color-white: #ffffff;
+      --color-black: #121212;
+      --color-charcoal: #343433;
+      --color-brown: #474645;
+      --color-gray: #7e7e7d;
+      --color-border: #e5d5c3;
+      --color-blue: #0086fc;
+      --color-sky-blue: #64c6ff;
+      --color-alt-blue: #00b2ff;
+      --color-green: #00c978;
+      --color-mint: #00ca48;
+      --color-orange: #ff3e00;
+      --color-yellow: #ffcd6c;
+      --color-gold: #d48f00;
+      --color-honey: #ffbb26;
+      --color-pink: #ff58ae;
+      --color-violet: #9f4fff;
+      --color-red: #ff2b3a;
+
+      /* Typography */
+      --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+      /* Radii */
+      --radius-sm: 2px;
+      --radius-md: 6px;
+      --radius-lg: 10px;
+      --radius-button: 32px;
+      --radius-pill: 9999px;
+
+      /* Elevation */
+      --shadow-inset: inset 0 0 0 1px var(--color-stone);
+      --shadow-subtle: 0 1px 6px 0 rgba(0, 0, 0, 0.04);
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.4;
+      font-family: var(--font-sans);
+      background: var(--color-cream);
+      color: var(--color-brown);
+      font-size: 15px;
+      line-height: 1.48;
+      letter-spacing: -0.01em;
+      -webkit-font-smoothing: antialiased;
     }
+
     header {
+      background: var(--color-cream);
+      border-bottom: 1px solid var(--color-stone);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 24px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 16px 24px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 10;
     }
-    h1 { font-size: 18px; margin: 0; }
-    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-    button {
-      background: #272730;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 14px;
+
+    h1 {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--color-charcoal);
+      margin: 0;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--color-white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-inset);
+      padding: 24px;
+    }
+
+    .sub-surface {
+      background: var(--color-sand);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+    }
+
+    /* Buttons */
+    button, .pill-label {
+      font-family: var(--font-sans);
       font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.009em;
+      border-radius: var(--radius-pill);
+      padding: 9px 16px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button.primary {
+      background: var(--color-black);
+      color: var(--color-cream);
+    }
+    button.primary:hover:not(:disabled) {
+      background: var(--color-charcoal);
+    }
+
+    button.secondary, .pill-label {
+      background: var(--color-sand);
+      color: var(--color-black);
+      font-weight: 500;
+    }
+    button.secondary:hover:not(:disabled), .pill-label:hover {
+      background: var(--color-stone);
+    }
+
+    button.ghost {
+      background: transparent;
+      color: var(--color-charcoal);
+      font-weight: 500;
+      padding: 6px 10px;
+    }
+    button.ghost:hover:not(:disabled) {
+      background: var(--color-sand);
+    }
+
+    button.danger {
+      background: var(--color-red);
+      color: var(--color-white);
+    }
+    button.danger:hover:not(:disabled) {
+      filter: brightness(0.92);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Inputs & Selects */
+    input[type="text"],
+    input[type="number"],
+    select {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--color-charcoal);
+      background: var(--color-cream);
+      border: 1px solid var(--color-stone);
+      border-radius: var(--radius-md);
+      padding: 8px 11px;
+      outline: none;
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--color-charcoal);
+      background: var(--color-white);
+    }
+
+    input[type="checkbox"] {
+      accent-color: var(--color-black);
+      width: 15px;
+      height: 15px;
       cursor: pointer;
     }
-    button:hover:not(:disabled) { background: #32323e; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    button.primary { background: var(--accent); color: #09131c; border-color: var(--accent); font-weight: 600; }
-    button.primary:hover:not(:disabled) { filter: brightness(1.08); }
-    button.danger { background: var(--danger); color: #fff; border-color: var(--danger); font-weight: 600; }
-    button.danger:hover:not(:disabled) { filter: brightness(1.08); }
-    input, select {
-      background: #101014;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 7px 10px;
+
+    /* Typography helpers */
+    .stats {
       font-size: 13px;
+      color: var(--color-gray);
+      background: var(--color-stone);
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
     }
-    main { padding: 20px 24px; max-width: 1400px; margin: 0 auto; display: grid; gap: 16px; }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px 16px;
+    .stats strong {
+      color: var(--color-black);
+      font-weight: 600;
     }
-    .stats { font-size: 13px; color: var(--muted); }
-    .stats strong { color: var(--text); }
-    .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-charcoal);
+      letter-spacing: -0.015em;
+    }
+
+    .hint {
+      font-size: 13px;
+      color: var(--color-gray);
+      margin-top: 8px;
+    }
+
+    .muted {
+      color: var(--color-gray);
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Progress & Alerts */
     .progress-wrap {
       display: none;
       align-items: center;
-      gap: 12px;
-      background: #141b24;
-      border: 1px solid #243b55;
-      border-radius: 8px;
-      padding: 10px 14px;
+      gap: 14px;
+      background: var(--color-sand);
+      box-shadow: var(--shadow-inset);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
     }
     .progress-wrap.active { display: flex; }
-    progress { flex: 1; height: 10px; }
+    progress {
+      flex: 1;
+      height: 8px;
+      accent-color: var(--color-black);
+    }
+
+    .error-banner {
+      display: none;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: var(--color-red);
+      padding: 12px 16px;
+      border-radius: var(--radius-lg);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .error-banner.active { display: block; }
+
+    /* Workspace Layout */
     .layout {
       display: grid;
-      grid-template-columns: 280px 1fr;
+      grid-template-columns: 270px 1fr;
       gap: 16px;
       align-items: start;
     }
-    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
     .channel-list {
-      max-height: 520px;
+      max-height: 540px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 4px;
       margin-top: 10px;
     }
+
     .channel-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 6px 8px;
-      border-radius: 5px;
-      font-size: 12px;
-      cursor: pointer;
+      padding: 7px 10px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--color-brown);
       background: transparent;
-      border: 1px solid transparent;
+      border: none;
       text-align: left;
       width: 100%;
     }
-    .channel-item:hover { background: #22222a; }
-    .channel-item.active { background: #1e2d3d; border-color: var(--accent); }
-    .badge {
-      background: #272730;
-      color: var(--muted);
-      border-radius: 10px;
-      padding: 1px 7px;
-      font-size: 11px;
+    .channel-item:hover {
+      background: var(--color-sand);
+      color: var(--color-charcoal);
     }
+    .channel-item.active {
+      background: var(--color-black);
+      color: var(--color-cream);
+      font-weight: 500;
+    }
+    .channel-item.active .badge {
+      background: rgba(255, 255, 255, 0.18);
+      color: var(--color-cream);
+    }
+
+    .badge {
+      background: var(--color-stone);
+      color: var(--color-brown);
+      border-radius: var(--radius-pill);
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
     .video-list {
       max-height: 560px;
       overflow-y: auto;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      margin-top: 10px;
+      border: 1px solid var(--color-stone);
+      border-radius: var(--radius-lg);
+      margin-top: 12px;
+      background: var(--color-white);
     }
+
     .video-row {
       display: grid;
-      grid-template-columns: 28px 54px 1fr 180px 70px;
+      grid-template-columns: 26px 56px 1fr 180px 68px;
       gap: 10px;
       align-items: center;
-      padding: 8px 12px;
-      border-bottom: 1px solid #22222a;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--color-stone);
       font-size: 13px;
     }
-    .video-row:hover { background: #1f1f26; }
-    .video-row.protected { opacity: 0.55; }
+    .video-row:last-child { border-bottom: none; }
+    .video-row:hover { background: var(--color-cream); }
+    .video-row.protected { opacity: 0.45; }
+
     .video-title {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      font-weight: 500;
     }
-    .video-title a { color: var(--text); text-decoration: none; }
-    .video-title a:hover { color: var(--accent); text-decoration: underline; }
-    .muted { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .error-banner {
-      display: none;
-      background: #2c1517;
-      border: 1px solid var(--danger);
-      color: #ffb4b0;
-      padding: 10px 14px;
-      border-radius: 8px;
+    .video-title a {
+      color: var(--color-charcoal);
+      text-decoration: none;
+    }
+    .video-title a:hover {
+      color: var(--color-blue);
+      text-decoration: underline;
+    }
+
+    .empty-state, .list-note {
+      padding: 18px 14px;
+      color: var(--color-gray);
       font-size: 13px;
     }
-    .error-banner.active { display: block; }
   </style>
 </head>
 <body>
   <header>
-    <div class="row">
-      <h1>Watch Later Organizer MVP</h1>
-      <span id="statsText" class="stats">No scan loaded yet.</span>
-    </div>
-    <div class="row">
-      <button id="scanBtn" class="primary">Scan Watch Later</button>
-      <button id="exportBtn" disabled>Export JSON Backup</button>
-      <label class="row" style="cursor:pointer;">
-        <input id="importPlanInput" type="file" accept=".json,application/json" style="display:none;" />
-        <span id="importPlanBtn" style="background:#272730;border:1px solid var(--border);border-radius:6px;padding:8px 14px;font-size:13px;">Import Plan JSON</span>
-      </label>
+    <div class="header-inner">
+      <div class="row">
+        <h1>Watch Later Organizer</h1>
+        <span id="statsText" class="stats">No scan loaded yet</span>
+      </div>
+      <div class="row">
+        <button id="scanBtn" class="primary">Scan Watch Later</button>
+        <button id="exportBtn" class="secondary" disabled>Export JSON Backup</button>
+        <label class="pill-label">
+          <input id="importPlanInput" type="file" accept=".json,application/json" style="display:none;" />
+          Import Plan JSON
+        </label>
+      </div>
     </div>
   </header>
 
@@ -177,35 +382,35 @@
     <div id="errorBanner" class="error-banner"></div>
 
     <div id="progressWrap" class="progress-wrap">
-      <span id="progressLabel" style="font-size:13px;">Working...</span>
+      <span id="progressLabel" style="font-size:13px; font-weight:500; color:var(--color-charcoal);">Working...</span>
       <progress id="progressBar" value="0" max="100"></progress>
-      <button id="stopBtn">Stop</button>
+      <button id="stopBtn" class="secondary">Stop</button>
     </div>
 
     <section id="planCard" class="card" style="display:none;">
       <div class="row" style="justify-content: space-between;">
         <div>
-          <strong style="font-size:14px;">Imported Categorization Plan</strong>
+          <span class="section-title">Imported Categorization Plan</span>
           <div id="planSummary" class="hint"></div>
         </div>
         <div class="row">
           <button id="applyPlanBtn" class="primary">Apply Plan (Create Playlists &amp; Move)</button>
-          <button id="discardPlanBtn">Discard</button>
+          <button id="discardPlanBtn" class="secondary">Discard</button>
         </div>
       </div>
-      <div id="planPreview" class="hint" style="margin-top:8px;"></div>
+      <div id="planPreview" class="hint"></div>
     </section>
 
     <section class="card">
       <div class="row" style="justify-content: space-between;">
         <div class="row">
-          <label for="keepCount" style="font-size:13px;"><strong>Protect Most Recent:</strong></label>
+          <label for="keepCount" class="section-title">Protect Most Recent:</label>
           <input id="keepCount" type="number" min="0" max="5000" step="50" value="500" style="width:82px;" />
           <select id="keepMode">
             <option value="first">Keep First N (Top of list)</option>
             <option value="last">Keep Last N (Bottom of list)</option>
           </select>
-          <label class="row" style="font-size:13px; gap:6px; cursor:pointer;">
+          <label class="row" style="font-size:13px; gap:6px; cursor:pointer; color:var(--color-brown);">
             <input type="checkbox" id="hideProtected" checked />
             Hide protected
           </label>
@@ -218,29 +423,15 @@
     <div class="layout">
       <aside class="card">
         <div class="row" style="justify-content: space-between;">
-          <strong style="font-size:14px;">Channels</strong>
-          <button id="clearChannelFilterBtn" style="padding:4px 8px; font-size:11px;">All</button>
+          <span class="section-title">Channels</span>
+          <button id="clearChannelFilterBtn" class="ghost" style="font-size:12px;">All</button>
         </div>
-        <input id="channelSearch" type="text" placeholder="Filter channels..." style="width:100%; margin-top:8px;" />
+        <input id="channelSearch" type="text" placeholder="Filter channels..." style="width:100%; margin-top:10px;" />
         <div id="channelList" class="channel-list"></div>
       </aside>
 
-      <section id="planCard" class="card" style="display:none;">
-      <div class="row" style="justify-content: space-between;">
-        <div>
-          <strong style="font-size:14px;">Imported Categorization Plan</strong>
-          <div id="planSummary" class="hint"></div>
-        </div>
-        <div class="row">
-          <button id="applyPlanBtn" class="primary">Apply Plan (Create Playlists &amp; Move)</button>
-          <button id="discardPlanBtn">Discard</button>
-        </div>
-      </div>
-      <div id="planPreview" class="hint" style="margin-top:8px;"></div>
-    </section>
-
-    <section class="card">
-        <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+      <section class="card">
+        <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
           <div class="row">
             <input id="videoSearch" type="text" placeholder="Search title or channel (comma = OR)..." style="width:260px;" />
             <select id="quickFilter">
@@ -250,18 +441,18 @@
             </select>
           </div>
           <div class="row">
-            <button id="selectVisibleBtn">Select Visible</button>
-            <button id="deselectAllBtn">Clear Selection</button>
+            <button id="selectVisibleBtn" class="secondary">Select Visible</button>
+            <button id="deselectAllBtn" class="ghost">Clear Selection</button>
             <span id="selectedCount" class="stats">0 selected</span>
           </div>
         </div>
 
-        <div class="row" style="padding: 10px; background: #121216; border: 1px solid var(--border); border-radius: 6px;">
-          <select id="targetPlaylistSelect" style="min-width: 220px;">
+        <div class="row sub-surface">
+          <select id="targetPlaylistSelect" style="min-width: 210px;">
             <option value="">-- Select Target Playlist --</option>
           </select>
-          <input id="newPlaylistName" type="text" placeholder="Or new playlist name..." style="width: 190px;" />
-          <button id="createPlaylistBtn">+ Create</button>
+          <input id="newPlaylistName" type="text" placeholder="Or new playlist name..." style="width: 185px;" />
+          <button id="createPlaylistBtn" class="secondary">+ Create</button>
           <button id="moveSelectedBtn" class="primary" disabled>Move Selected &amp; Remove from WL</button>
           <button id="removeSelectedBtn" class="danger" disabled>Remove Selected from WL</button>
         </div>
